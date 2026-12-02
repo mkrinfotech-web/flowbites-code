@@ -136,7 +136,7 @@ body {
 /* Article / CMS prose */
 .prose-flo {
   font-size: 1.0625rem;
-  line-height: 1.75;
+  /* line-height: 1.75; */
   color: color-mix(in srgb, var(--flo-ink) 92%, transparent);
   overflow-wrap: anywhere;
 }
@@ -152,7 +152,7 @@ body {
   margin-bottom: 0;
 }
 .prose-flo p {
-  margin: 1.25em 0;
+  margin: 0.25em 0;
 }
 .prose-flo h1,
 .prose-flo h2,
@@ -169,11 +169,11 @@ body {
 }
 .prose-flo h2 {
   font-size: 1.75rem;
-  margin: 2.25em 0 0.6em;
+  margin: 1em 0 0;
 }
 .prose-flo h3 {
   font-size: 1.4rem;
-  margin: 1.9em 0 0.5em;
+  margin: 0.8em 0 0.5em;
 }
 .prose-flo h4 {
   font-size: 1.15rem;
