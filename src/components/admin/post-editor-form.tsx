@@ -154,6 +154,32 @@ export function PostEditorForm({
     edit(() => ({ text: `\n\n[[product:${slug}]]\n\n` }));
   }
 
+  function insertTable() {
+  const colsInput = window.prompt("Number of columns", "3");
+  if (colsInput === null) return;
+  const rowsInput = window.prompt("Number of rows (not counting the header)", "2");
+  if (rowsInput === null) return;
+
+  const cols = Math.min(Math.max(parseInt(colsInput, 10) || 3, 1), 8);
+  const rows = Math.min(Math.max(parseInt(rowsInput, 10) || 2, 1), 20);
+
+  const line = (cell: (i: number) => string) =>
+    `| ${Array.from({ length: cols }, (_, i) => cell(i)).join(" | ")} |`;
+
+  const table = [
+    line((i) => `Heading ${i + 1}`),
+    line(() => "---"),
+    ...Array.from({ length: rows }, () => line(() => "Cell")),
+  ].join("\n");
+
+  // Select the first heading so you can start typing right away.
+  edit(() => ({
+    text: `\n\n${table}\n\n`,
+    selStart: 4,
+    selEnd: 4 + "Heading 1".length,
+  }));
+}
+
   return (
     <form action={upsertPostAction} className="space-y-4">
       {post?.id ? <input type="hidden" name="id" value={post.id} /> : null}
@@ -333,6 +359,9 @@ export function PostEditorForm({
             >
               Divider
             </button>
+            <button type="button" className={toolBtn} onClick={insertTable}>
+  Table
+</button>
             <select
               aria-label="Insert product card"
               value=""

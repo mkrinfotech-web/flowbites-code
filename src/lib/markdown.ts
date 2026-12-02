@@ -54,10 +54,25 @@ export type RenderMarkdownOptions = {
   allowH1?: boolean;
 };
 
+function splitRow(line: string): string[] {
+  let t = line.trim();
+  if (t.startsWith("|")) t = t.slice(1);
+  if (t.endsWith("|")) t = t.slice(0, -1);
+  return t.split("|").map((c) => c.trim());
+}
+
+const TABLE_SEPARATOR = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
+
 export function renderMarkdown(md: string, options: RenderMarkdownOptions = {}): string {
   // Strip NULs (used internally as placeholders) then escape everything.
   const lines = escapeHtml((md ?? "").replace(/\u0000/g, "").replace(/\r\n?/g, "\n")).split("\n");
   const out: string[] = [];
+
+  const isTableAt = (idx: number) =>
+  idx + 1 < lines.length &&
+  lines[idx].includes("|") &&
+  TABLE_SEPARATOR.test(lines[idx + 1].trim());
+
   let i = 0;
 
   const isBlockStart = (line: string) =>
@@ -155,6 +170,35 @@ export function renderMarkdown(md: string, options: RenderMarkdownOptions = {}):
       continue;
     }
 
+    // Table
+if (isTableAt(i)) {
+  const head = splitRow(lines[i]);
+  const aligns = splitRow(lines[i + 1]).map((c) => {
+    const l = c.startsWith(":");
+    const r = c.endsWith(":");
+    return l && r ? "center" : r ? "right" : l ? "left" : "";
+  });
+  const style = (n: number) => (aligns[n] ? ` style="text-align:${aligns[n]}"` : "");
+  i += 2;
+
+  const rows: string[] = [];
+  while (i < lines.length && lines[i].trim() !== "" && lines[i].includes("|")) {
+    const cells = splitRow(lines[i]);
+    rows.push(
+      `<tr>${head
+        .map((_, n) => `<td${style(n)}>${inline(cells[n] ?? "")}</td>`)
+        .join("")}</tr>`,
+    );
+    i++;
+  }
+
+  const ths = head.map((h, n) => `<th${style(n)}>${inline(h)}</th>`).join("");
+  out.push(
+    `<div class="table-wrap"><table><thead><tr>${ths}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`,
+  );
+  continue;
+}
+
     // Paragraph
     const para: string[] = [line.trim()];
     i++;
@@ -167,3 +211,5 @@ export function renderMarkdown(md: string, options: RenderMarkdownOptions = {}):
 
   return out.join("\n");
 }
+
+

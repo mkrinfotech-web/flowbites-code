@@ -284,3 +284,23 @@ body {
 .prose-flo-sm ol {
   margin: 0.9em 0;
 }
+
+
+/*  */
+
+.prose-flo table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.9rem;
+}
+.prose-flo th,
+.prose-flo td {
+  border: 1px solid rgb(0 0 0 / 0.12);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.prose-flo th {
+  background: rgb(0 0 0 / 0.04);
+  font-weight: 700;
+}
